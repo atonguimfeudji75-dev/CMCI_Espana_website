@@ -2187,6 +2187,302 @@
     }
 
 
+/* ===== Events attention: glow card, countdown, floating pill ===== */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Glow card: spinning gradient ring + soft pulsing halo */
+.event-feature-card {
+  position: relative;
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+.event-feature-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 11px;
+  padding: 2px;
+  background: conic-gradient(from var(--glow-angle), #4A90C4, #7BB8E0, #ffffff, #7BB8E0, #4A90C4);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: glowSpin 5s linear infinite;
+}
+
+@keyframes glowSpin {
+  to { --glow-angle: 360deg; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 10px 40px rgba(13, 27, 42, 0.10), 0 0 0 rgba(74, 144, 196, 0); }
+  50%      { box-shadow: 0 10px 40px rgba(13, 27, 42, 0.10), 0 0 34px rgba(74, 144, 196, 0.45); }
+}
+
+/* Date badge pulse */
+.efc-date {
+  animation: datePulse 2.4s ease-out infinite;
+}
+
+@keyframes datePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(74, 144, 196, 0.55); }
+  70%  { box-shadow: 0 0 0 14px rgba(74, 144, 196, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 144, 196, 0); }
+}
+
+/* Countdown */
+.efc-countdown {
+  margin: 0 0 22px;
+  padding: 16px 12px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0d1b2a, #1a4fa8);
+  color: #fff;
+  text-align: center;
+}
+
+.efc-countdown__label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #7BB8E0;
+  margin-bottom: 12px;
+}
+
+.efc-countdown__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cd-num {
+  display: inline-block;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-num.tick {
+  animation: cdTick 0.45s ease;
+}
+
+@keyframes cdTick {
+  from { transform: translateY(-40%); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.cd-text {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.efc-countdown__live {
+  display: none;
+  font-size: 20px;
+  font-style: italic;
+  padding: 6px 0;
+}
+
+.efc-countdown.is-live .efc-countdown__grid,
+.efc-countdown.is-live .efc-countdown__label {
+  display: none;
+}
+
+.efc-countdown.is-live .efc-countdown__live {
+  display: block;
+}
+
+/* Floating "Próximo evento" pill */
+.event-pill {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px 11px 14px;
+  background: rgba(13, 27, 42, 0.92);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  border-radius: 999px;
+  border: 1px solid rgba(123, 184, 224, 0.4);
+  box-shadow: 0 8px 28px rgba(13, 27, 42, 0.3);
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.2s ease;
+}
+
+.event-pill.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.event-pill:hover {
+  background: #1a4fa8;
+}
+
+.event-pill__dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  flex-shrink: 0;
+}
+
+.event-pill__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: pillPing 1.6s ease-out infinite;
+}
+
+@keyframes pillPing {
+  from { transform: scale(1); opacity: 0.8; }
+  to   { transform: scale(3); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+  .event-pill { left: 12px; bottom: 12px; font-size: 12px; padding: 10px 16px 10px 12px; }
+  .cd-num { font-size: 26px; }
+  .cd-text { font-size: 9px; letter-spacing: 1px; }
+}
+
+/* Reduced motion: keep the info, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  .event-feature-card,
+  .event-feature-card::before,
+  .efc-date,
+  .cd-num.tick,
+  .event-pill__dot::after {
+    animation: none;
+  }
+
+  .event-pill {
+    transition: none;
+  }
+}
+
+    /* ===== Floating WhatsApp button (always visible, bottom-right) ===== */
+    .wa-float {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 95;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .wa-float svg {
+      width: 30px;
+      height: 30px;
+      fill: currentColor;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wa-float::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: #25D366;
+      z-index: 0;
+      animation: waPing 2.2s ease-out infinite;
+    }
+
+    .wa-float:hover {
+      transform: scale(1.12) rotate(-6deg);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes waPing {
+      from { transform: scale(1); opacity: 0.55; }
+      to   { transform: scale(1.7); opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .wa-float { right: 12px; bottom: 12px; width: 52px; height: 52px; }
+      .wa-float svg { width: 27px; height: 27px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wa-float::before { animation: none; opacity: 0; }
+      .wa-float { transition: none; }
+    }
+
+    /* ===== Vision heading: readable over the moving navy blobs ===== */
+    .vision-head {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 36px 34px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(13, 27, 42, 0.12);
+    }
+
+    .vision-head .section-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1a4fa8;
+    }
+
+    .vision-head .section-title {
+      font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+      font-weight: 400;
+      color: #0a1420;
+    }
+
+    .vision-head .section-title em {
+      color: #1a4fa8;
+    }
+
+    .vision-head .section-body {
+      max-width: 100%;
+      font-size: 19px;
+      line-height: 1.75;
+      color: #0f1f2e;
+    }
+
+    @media (max-width: 600px) {
+      .vision-head { padding: 28px 18px 24px; }
+      .vision-head .section-tag { font-size: 12px; }
+      .vision-head .section-title { font-size: 1.9rem; }
+      .vision-head .section-body { font-size: 16.5px; }
+    }
+
     .justify-text {
       text-align: justify;
     }
@@ -2212,6 +2508,19 @@
     </div>
     <div class="nav-hamburger"><span></span><span></span><span></span></div>
   </nav>
+
+  <!-- Floating WhatsApp button -->
+  <a href="https://wa.me/34612208263" target="_blank" rel="noopener noreferrer" class="wa-float"
+    title="Escríbenos por WhatsApp" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.713.308 1.27.492 1.704.629.716.227 1.367.195 1.882.118.574-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+  </a>
+
+  <!-- Floating next-event pill -->
+<a href="#events" class="event-pill" id="eventPill"
+   aria-label="Ir al próximo evento: Gala de Fin de Año, 31 de diciembre">
+  <span class="event-pill__dot"></span>
+  <span>Próximo evento · 31 dic</span>
+</a>
 
   <!-- HERO -->
   <section class="hero" id="home">
@@ -2302,7 +2611,7 @@
              C 370 660 380 630 350 600 Z" />
       </svg>
     </div>
-    <div style="text-align:center;max-width:700px;margin:0 auto">
+    <div class="vision-head">
       <div class="section-tag">Nuestra visión</div>
       <h2 class="section-title">Tres Grandes <em>Misiones</em> para Nuestra Generación</h2>
       <p class="section-body justify-text" style="margin:0 auto">La CMCI persigue objetivos ambiciosos, dados por
@@ -2491,6 +2800,17 @@
         </div>
         <p class="efc-theme">«Noche inolvidable»</p>
         <div class="efc-divider"></div>
+        <!-- Countdown to the gala -->
+<div class="efc-countdown" id="galaCountdown" role="timer" aria-live="off">
+  <div class="efc-countdown__label">Faltan para la gala</div>
+  <div class="efc-countdown__grid">
+    <div class="cd-unit"><span class="cd-num" data-unit="d">00</span><span class="cd-text">Días</span></div>
+    <div class="cd-unit"><span class="cd-num" data-unit="h">00</span><span class="cd-text">Horas</span></div>
+    <div class="cd-unit"><span class="cd-num" data-unit="m">00</span><span class="cd-text">Min</span></div>
+    <div class="cd-unit"><span class="cd-num" data-unit="s">00</span><span class="cd-text">Seg</span></div>
+  </div>
+  <div class="efc-countdown__live">¡La gala ya ha comenzado!</div>
+</div>
         <div class="efc-details">
           <div class="efc-detail">
             <svg viewBox="0 0 24 24">
@@ -2518,9 +2838,10 @@
       </div>
     </div>
 
-    <div class="upcoming-event-desc">
-      <h4> <strong>"A partir de las 9:00 p. m. y durante toda la noche, estás invitado a la Gala de Fin de Año, que estará llena de alegría, amor y diversión. Ven acompañado/a de tu familia y amigos.".</p>
-    </div>
+<div class="upcoming-event-desc">
+  <p><strong>"A partir de las 9:00 p. m. y durante toda la noche, estás invitado a la Gala de Fin de Año, que estará llena de alegría, amor y diversión. Ven acompañado/a de tu familia y amigos."</strong></p>
+</div>
+</section>
 
     <!-- CONTACT -->
     <section class="contact" id="contact" style="text-align: center;">
@@ -2764,6 +3085,68 @@
 
         imgs.forEach(el => obs.observe(el));
       })();
+
+
+// ===== Gala countdown + floating "Próximo evento" pill =====
+(function () {
+  const box = document.getElementById('galaCountdown');
+  const pill = document.getElementById('eventPill');
+  const eventsSection = document.getElementById('events');
+  if (!box && !pill) return;
+
+  // 31 Dec 2026, 21:00 Spain time (CET = UTC+1)
+  const start = new Date('2026-12-31T21:00:00+01:00').getTime();
+  const end = start + 9 * 3600 * 1000; // hide everything at 06:00 on 1 Jan
+  const nums = {};
+  if (box) box.querySelectorAll('.cd-num').forEach(n => nums[n.dataset.unit] = n);
+
+  const setNum = (key, value) => {
+    const el = nums[key];
+    const text = String(value).padStart(2, '0');
+    if (!el || el.textContent === text) return;
+    el.textContent = text;
+    el.classList.remove('tick');
+    void el.offsetWidth;            // restart the animation
+    el.classList.add('tick');
+  };
+
+  let timer;
+  function update() {
+    const now = Date.now();
+    const diff = start - now;
+
+    if (now >= end) {               // party's over: remove everything
+      if (box) box.style.display = 'none';
+      if (pill) pill.remove();
+      clearInterval(timer);
+      return;
+    }
+    if (diff <= 0) {                // party is on
+      if (box) box.classList.add('is-live');
+      if (pill) pill.lastElementChild.textContent = '¡Gala en curso!';
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    setNum('d', Math.floor(s / 86400));
+    setNum('h', Math.floor((s % 86400) / 3600));
+    setNum('m', Math.floor((s % 3600) / 60));
+    setNum('s', s % 60);
+  }
+  timer = setInterval(update, 1000);
+  update();
+
+  // Pill: show after the hero, hide while the events section is on screen
+  if (pill && eventsSection) {
+    const togglePill = () => {
+      const r = eventsSection.getBoundingClientRect();
+      const inEvents = r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.3;
+      pill.classList.toggle('show', window.scrollY > 500 && !inEvents);
+    };
+    window.addEventListener('scroll', togglePill, { passive: true });
+    window.addEventListener('resize', togglePill);
+    togglePill();
+  }
+})();
 
     </script>
 </body>
